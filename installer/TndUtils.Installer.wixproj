@@ -1,0 +1,22 @@
+<Project Sdk="WixToolset.Sdk/5.0.2">
+
+  <!-- Bygges bare av build.ps1 (ikke med i TndUtils.slnx). Krever at artifacts\publish er publisert først. -->
+  <PropertyGroup>
+    <OutputName>TndUtils-$(Version)</OutputName>
+    <OutputPath>..\artifacts\</OutputPath>
+    <InstallerPlatform>x64</InstallerPlatform>
+    <DefineConstants>PublishDir=..\artifacts\publish;Version=$(Version)</DefineConstants>
+    <!-- ICE57 er falsk positiv for perMachine: Start-meny-snarveien har HKMU som KeyPath, og HKMU er HKLM
+         når ALLUSERS=1 (Scope="perMachine"). ICE-valideringen ser ikke ALLUSERS. -->
+    <SuppressIces>ICE57</SuppressIces>
+  </PropertyGroup>
+
+  <!-- Directory.Build.props er laget for C#-prosjektene. Nøytraliser det som ikke gjelder WiX. -->
+  <PropertyGroup>
+    <GenerateDocumentationFile>false</GenerateDocumentationFile>
+    <WarningsAsErrors></WarningsAsErrors>
+    <Nullable></Nullable>
+    <ImplicitUsings></ImplicitUsings>
+  </PropertyGroup>
+
+</Project>

@@ -1,0 +1,78 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  MSI for TND Utils (per maskin, x64).
+  Installerer bare TndUtils.exe og de 8 ikonene. Ingen Run-verdi: autostart eies av appen (HKCU).
+  Ingen custom action som starter appen.
+-->
+<Wix xmlns="http://wixtoolset.org/schemas/v4/wxs">
+
+  <Package Name="TND Utils"
+           Manufacturer="TN Data AS"
+           Version="$(Version)"
+           UpgradeCode="43747EAB-0052-4B6E-896B-0985F35A9F5E"
+           Scope="perMachine">
+
+    <MajorUpgrade DowngradeErrorMessage="A newer version of TND Utils is already installed." />
+    <MediaTemplate EmbedCab="yes" />
+
+    <!-- Ikon i Apper og funksjoner (Legg til/fjern programmer). -->
+    <Icon Id="TndUtilsIcon" SourceFile="$(PublishDir)\Icons\awake-light.ico" />
+    <Property Id="ARPPRODUCTICON" Value="TndUtilsIcon" />
+
+    <StandardDirectory Id="ProgramFiles64Folder">
+      <Directory Id="INSTALLFOLDER" Name="TND Utils">
+        <Directory Id="ICONSFOLDER" Name="Icons" />
+      </Directory>
+    </StandardDirectory>
+
+    <Feature Id="Main">
+      <ComponentGroupRef Id="AppFiles" />
+      <ComponentGroupRef Id="IconFiles" />
+      <ComponentRef Id="StartMenuShortcut" />
+    </Feature>
+
+  </Package>
+
+  <Fragment>
+    <ComponentGroup Id="AppFiles" Directory="INSTALLFOLDER">
+      <Component>
+        <File Id="TndUtilsExe" Source="$(PublishDir)\TndUtils.exe" KeyPath="yes" />
+      </Component>
+    </ComponentGroup>
+  </Fragment>
+
+  <Fragment>
+    <ComponentGroup Id="IconFiles" Directory="ICONSFOLDER">
+      <Component><File Source="$(PublishDir)\Icons\sleep-light.ico" KeyPath="yes" /></Component>
+      <Component><File Source="$(PublishDir)\Icons\sleep-dark.ico" KeyPath="yes" /></Component>
+      <Component><File Source="$(PublishDir)\Icons\awake-light.ico" KeyPath="yes" /></Component>
+      <Component><File Source="$(PublishDir)\Icons\awake-dark.ico" KeyPath="yes" /></Component>
+      <Component><File Source="$(PublishDir)\Icons\locked-light.ico" KeyPath="yes" /></Component>
+      <Component><File Source="$(PublishDir)\Icons\locked-dark.ico" KeyPath="yes" /></Component>
+      <Component><File Source="$(PublishDir)\Icons\unknown-light.ico" KeyPath="yes" /></Component>
+      <Component><File Source="$(PublishDir)\Icons\unknown-dark.ico" KeyPath="yes" /></Component>
+    </ComponentGroup>
+  </Fragment>
+
+  <Fragment>
+    <!-- Snarvei i Start-menyen. Windows Installer krever en registerverdi som KeyPath for snarveier.
+         HKMU blir HKLM ved installasjon per maskin (ALLUSERS=1). Dette er IKKE en Run-verdi.
+         ICE57 er slått av i wixproj: den ser ikke ALLUSERS og tror ProgramMenuFolder er per bruker. -->
+    <StandardDirectory Id="ProgramMenuFolder">
+      <Component Id="StartMenuShortcut">
+        <Shortcut Id="TndUtilsShortcut"
+                  Name="TND Utils"
+                  Target="[INSTALLFOLDER]TndUtils.exe"
+                  WorkingDirectory="INSTALLFOLDER"
+                  Advertise="no" />
+        <RegistryValue Root="HKMU"
+                       Key="Software\TN Data\TND Utils"
+                       Name="StartMenySnarvei"
+                       Type="integer"
+                       Value="1"
+                       KeyPath="yes" />
+      </Component>
+    </StandardDirectory>
+  </Fragment>
+
+</Wix>

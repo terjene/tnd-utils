@@ -1,0 +1,23 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+
+      # The *RoundTrip* tests write the active power plan on the machine they run on; they are run locally only.
+      - name: Test
+        run: dotnet test TndUtils.slnx --configuration Release --filter "FullyQualifiedName!~RoundTrip"
