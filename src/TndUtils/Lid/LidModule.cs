@@ -1,5 +1,6 @@
 using TndUtils.Infrastructure;
 using TndUtils.Localization;
+using TndUtils.Policy;
 using TndUtils.Tray;
 
 namespace TndUtils.Lid;
@@ -124,7 +125,7 @@ public sealed class LidModule : ITrayModule
     {
         if (Status.Lock is not null)
         {
-            _log($"Lid setting on battery is locked by IT policy ({Status.Lock.Source}). Not writing {action}.");
+            _log($"Lid setting on battery is locked by IT policy ({Status.Lock.Source.ToLogName()}). Not writing {action}.");
             return;
         }
 

@@ -1,5 +1,6 @@
 using TndUtils.Infrastructure;
 using TndUtils.Localization;
+using TndUtils.Policy;
 using TndUtils.Tray;
 
 namespace TndUtils.Timeouts;
@@ -120,7 +121,7 @@ public sealed class TimeoutSection
     {
         if (Status.Lock is not null)
         {
-            _log($"{_setting.Kind} timeout on battery is locked by IT policy ({Status.Lock.Source}). Not writing {seconds} s.");
+            _log($"{_setting.Kind} timeout on battery is locked by IT policy ({Status.Lock.Source.ToLogName()}). Not writing {seconds} s.");
             return;
         }
 

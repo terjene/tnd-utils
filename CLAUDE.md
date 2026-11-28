@@ -20,6 +20,7 @@ Shared properties (`Nullable`, `ImplicitUsings`, XML doc, `Version`, `Company`, 
 - `src/TndUtils/` — the app.
   - `Lid/` — lid module.
   - `Timeouts/` — one `TimeoutModule` with one `TimeoutSection` per setting (sleep, screen).
+  - `Policy/` — `PolicySource` (enum; `ToLogName()` gives the log text) and `RegistryPolicyReader`, the shared Group Policy/Intune lookup that the lid and timeout policy readers wrap.
   - `Localization/` — `UiTexts` (abstract) with `EnglishUiTexts` and `NorwegianUiTexts`; `UiLanguageSelector` picks the language once at startup.
   - `Tray/` — `TrayHost` (window, icon, menu, notifications).
   - `Startup/` — autostart in HKCU.
