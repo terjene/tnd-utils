@@ -1,5 +1,6 @@
 using Microsoft.Win32;
 using TndUtils.Lid;
+using TndUtils.Policy;
 
 namespace TndUtils.Tests;
 
@@ -41,7 +42,7 @@ public sealed class RegistryLidPolicyReaderTests : IDisposable
     {
         SetValue(GpoPath, "DCSettingIndex", 0, RegistryValueKind.DWord);
 
-        Assert.Equal(new PolicyLock(LidAction.DoNothing, "Group Policy"), _reader.ReadBatteryLock());
+        Assert.Equal(new PolicyLock(LidAction.DoNothing, PolicySource.GroupPolicy), _reader.ReadBatteryLock());
     }
 
     /// <summary>
@@ -63,7 +64,7 @@ public sealed class RegistryLidPolicyReaderTests : IDisposable
     {
         SetValue(GpoPath, "DCSettingIndex", "1", RegistryValueKind.String);
 
-        Assert.Equal(new PolicyLock(null, "Group Policy"), _reader.ReadBatteryLock());
+        Assert.Equal(new PolicyLock(null, PolicySource.GroupPolicy), _reader.ReadBatteryLock());
     }
 
     /// <summary>
@@ -74,7 +75,7 @@ public sealed class RegistryLidPolicyReaderTests : IDisposable
     {
         SetValue(GpoPath, "DCSettingIndex", 4, RegistryValueKind.DWord);
 
-        Assert.Equal(new PolicyLock(null, "Group Policy"), _reader.ReadBatteryLock());
+        Assert.Equal(new PolicyLock(null, PolicySource.GroupPolicy), _reader.ReadBatteryLock());
     }
 
     /// <summary>
@@ -85,7 +86,7 @@ public sealed class RegistryLidPolicyReaderTests : IDisposable
     {
         SetValue(MdmPath, "SelectLidCloseActionOnBattery", "ikke et tall", RegistryValueKind.String);
 
-        Assert.Equal(new PolicyLock(null, "Intune"), _reader.ReadBatteryLock());
+        Assert.Equal(new PolicyLock(null, PolicySource.Intune), _reader.ReadBatteryLock());
     }
 
     /// <summary>
@@ -96,7 +97,7 @@ public sealed class RegistryLidPolicyReaderTests : IDisposable
     {
         SetValue(MdmPath, "SelectLidCloseActionOnBattery", 1, RegistryValueKind.DWord);
 
-        Assert.Equal(new PolicyLock(LidAction.Sleep, "Intune"), _reader.ReadBatteryLock());
+        Assert.Equal(new PolicyLock(LidAction.Sleep, PolicySource.Intune), _reader.ReadBatteryLock());
     }
 
     /// <summary>
@@ -107,7 +108,7 @@ public sealed class RegistryLidPolicyReaderTests : IDisposable
     {
         SetValue(MdmPath, "SelectLidCloseActionOnBattery", "0", RegistryValueKind.String);
 
-        Assert.Equal(new PolicyLock(LidAction.DoNothing, "Intune"), _reader.ReadBatteryLock());
+        Assert.Equal(new PolicyLock(LidAction.DoNothing, PolicySource.Intune), _reader.ReadBatteryLock());
     }
 
     /// <summary>
@@ -119,7 +120,7 @@ public sealed class RegistryLidPolicyReaderTests : IDisposable
         SetValue(GpoPath, "DCSettingIndex", 0, RegistryValueKind.DWord);
         SetValue(MdmPath, "SelectLidCloseActionOnBattery", 1, RegistryValueKind.DWord);
 
-        Assert.Equal(new PolicyLock(LidAction.DoNothing, "Group Policy"), _reader.ReadBatteryLock());
+        Assert.Equal(new PolicyLock(LidAction.DoNothing, PolicySource.GroupPolicy), _reader.ReadBatteryLock());
     }
 
     /// <summary>

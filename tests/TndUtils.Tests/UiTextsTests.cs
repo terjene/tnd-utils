@@ -1,5 +1,6 @@
 using TndUtils.Lid;
 using TndUtils.Localization;
+using TndUtils.Policy;
 using TndUtils.Timeouts;
 
 namespace TndUtils.Tests;
@@ -101,8 +102,8 @@ public class UiTextsTests
 
         Assert.Equal(header, texts.LidMenuHeader);
         Assert.Equal(tooltip, texts.LidTooltip(new LidStatus(LidAction.Sleep, null, 0)));
-        Assert.Equal(tooltipLocked, texts.LidTooltip(new LidStatus(LidAction.Sleep, new PolicyLock(LidAction.Sleep, "Intune"), 0)));
-        Assert.Equal(tooltipLocked, texts.LidTooltip(new LidStatus(null, new PolicyLock(null, "Intune"), 0)));
+        Assert.Equal(tooltipLocked, texts.LidTooltip(new LidStatus(LidAction.Sleep, new PolicyLock(LidAction.Sleep, PolicySource.Intune), 0)));
+        Assert.Equal(tooltipLocked, texts.LidTooltip(new LidStatus(null, new PolicyLock(null, PolicySource.Intune), 0)));
         Assert.Equal(tooltipUnknown, texts.LidTooltip(new LidStatus(null, null, 0)));
         Assert.Equal(readError, texts.LidReadErrorLine(5));
         Assert.Equal(writeErrorTitle, texts.LidWriteErrorTitle);

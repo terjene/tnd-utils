@@ -1,6 +1,7 @@
 using TndUtils.Infrastructure;
 using TndUtils.Lid;
 using TndUtils.Localization;
+using TndUtils.Policy;
 using TndUtils.Tray;
 
 namespace TndUtils.Tests;
@@ -106,7 +107,7 @@ public class LidModuleTests
     public void Menu_WhenLocked_DisablesChoicesAndShowsPolicyLine()
     {
         _store.Current = new LidReadResult(LidAction.DoNothing, 0);
-        _policy.Lock = new PolicyLock(LidAction.DoNothing, "Group Policy");
+        _policy.Lock = new PolicyLock(LidAction.DoNothing, PolicySource.GroupPolicy);
         LidModule module = CreateModule();
 
         IReadOnlyList<MenuItemSpec> menu = module.BuildMenu();
@@ -126,7 +127,7 @@ public class LidModuleTests
     public void Menu_WhenLockedWithUnknownAction_ShowsPolicyLineWithoutLabel()
     {
         _store.Current = new LidReadResult(LidAction.Hibernate, 0);
-        _policy.Lock = new PolicyLock(null, "Intune");
+        _policy.Lock = new PolicyLock(null, PolicySource.Intune);
         LidModule module = CreateModule();
 
         IReadOnlyList<MenuItemSpec> menu = module.BuildMenu();
@@ -143,7 +144,7 @@ public class LidModuleTests
     public void Menu_WhenLockedAndReadFails_ShowsOnlyPolicyLine()
     {
         _store.Current = new LidReadResult(null, 2);
-        _policy.Lock = new PolicyLock(LidAction.Sleep, "Group Policy");
+        _policy.Lock = new PolicyLock(LidAction.Sleep, PolicySource.GroupPolicy);
         LidModule module = CreateModule();
 
         IReadOnlyList<MenuItemSpec> menu = module.BuildMenu();
@@ -174,7 +175,7 @@ public class LidModuleTests
     public void Menu_EnglishLocked_ShowsEnglishLockLine()
     {
         _store.Current = new LidReadResult(LidAction.DoNothing, 0);
-        _policy.Lock = new PolicyLock(LidAction.DoNothing, "Group Policy");
+        _policy.Lock = new PolicyLock(LidAction.DoNothing, PolicySource.GroupPolicy);
         LidModule module = CreateModule(UiTexts.English);
 
         IReadOnlyList<MenuItemSpec> menu = module.BuildMenu();
@@ -223,7 +224,7 @@ public class LidModuleTests
     public void Select_WhenLocked_DoesNotWrite()
     {
         _store.Current = new LidReadResult(LidAction.Sleep, 0);
-        _policy.Lock = new PolicyLock(LidAction.Sleep, "Group Policy");
+        _policy.Lock = new PolicyLock(LidAction.Sleep, PolicySource.GroupPolicy);
         LidModule module = CreateModule();
 
         module.Select(LidAction.DoNothing);
@@ -231,7 +232,7 @@ public class LidModuleTests
         Assert.Empty(_store.Writes);
         Assert.Equal(LidAction.Sleep, module.Status.Current);
         Assert.Empty(_notifier.Notifications);
-        Assert.NotEmpty(_log);
+        Assert.Contains("Lid setting on battery is locked by IT policy (Group Policy). Not writing DoNothing.", _log);
     }
 
     /// <summary>
@@ -413,7 +414,7 @@ public class LidModuleTests
     public void Refresh_Unchanged_DoesNotRaiseStateChanged()
     {
         _store.Current = new LidReadResult(LidAction.Sleep, 0);
-        _policy.Lock = new PolicyLock(LidAction.Sleep, "Group Policy");
+        _policy.Lock = new PolicyLock(LidAction.Sleep, PolicySource.GroupPolicy);
         LidModule module = CreateModule();
         int changes = 0;
         module.StateChanged += (_, _) => changes++;
@@ -449,11 +450,11 @@ public class LidModuleTests
     public void Ctor_ReadsStatusWithoutNotification()
     {
         _store.Current = new LidReadResult(LidAction.Hibernate, 0);
-        _policy.Lock = new PolicyLock(LidAction.Hibernate, "Intune");
+        _policy.Lock = new PolicyLock(LidAction.Hibernate, PolicySource.Intune);
 
         LidModule module = CreateModule();
 
-        Assert.Equal(new LidStatus(LidAction.Hibernate, new PolicyLock(LidAction.Hibernate, "Intune"), 0), module.Status);
+        Assert.Equal(new LidStatus(LidAction.Hibernate, new PolicyLock(LidAction.Hibernate, PolicySource.Intune), 0), module.Status);
         Assert.Empty(_notifier.Notifications);
         Assert.Empty(_store.Writes);
     }

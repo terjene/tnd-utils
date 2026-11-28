@@ -1,5 +1,6 @@
 using TndUtils.Infrastructure;
 using TndUtils.Localization;
+using TndUtils.Policy;
 using TndUtils.Timeouts;
 using TndUtils.Tray;
 
@@ -71,7 +72,7 @@ public class TimeoutModuleTests
     public void Menu_EnglishLocked_ShowsEnglishLockLine()
     {
         _store.Current = new TimeoutReadResult(2700u, 0);
-        _policy.Lock = new TimeoutPolicyLock(2700u, "Group Policy");
+        _policy.Lock = new TimeoutPolicyLock(2700u, PolicySource.GroupPolicy);
         TimeoutSection section = CreateSection(TimeoutSetting.Sleep, UiTexts.English, _store, _policy);
 
         IReadOnlyList<MenuItemSpec> children = Children(section);
@@ -148,7 +149,7 @@ public class TimeoutModuleTests
     public void Menu_Locked_GraysChoicesAndShowsLockLine()
     {
         _store.Current = new TimeoutReadResult(600u, 0);
-        _policy.Lock = new TimeoutPolicyLock(600u, "Group Policy");
+        _policy.Lock = new TimeoutPolicyLock(600u, PolicySource.GroupPolicy);
         TimeoutSection section = CreateSection(TimeoutSetting.Display);
 
         IReadOnlyList<MenuItemSpec> children = Children(section);
@@ -166,7 +167,7 @@ public class TimeoutModuleTests
     public void Menu_LockedWithValueNotInList_LockLineWinsOverNowLine()
     {
         _store.Current = new TimeoutReadResult(1200u, 0);
-        _policy.Lock = new TimeoutPolicyLock(600u, "Group Policy");
+        _policy.Lock = new TimeoutPolicyLock(600u, PolicySource.GroupPolicy);
         TimeoutSection section = CreateSection(TimeoutSetting.Display);
 
         IReadOnlyList<MenuItemSpec> children = Children(section);
@@ -184,7 +185,7 @@ public class TimeoutModuleTests
     public void Menu_LockedWithoutValue_ShowsPlainLockLine()
     {
         _store.Current = new TimeoutReadResult(600u, 0);
-        _policy.Lock = new TimeoutPolicyLock(null, "Intune");
+        _policy.Lock = new TimeoutPolicyLock(null, PolicySource.Intune);
         TimeoutSection section = CreateSection(TimeoutSetting.Display);
 
         IReadOnlyList<MenuItemSpec> children = Children(section);
@@ -201,7 +202,7 @@ public class TimeoutModuleTests
     public void Select_WhenLocked_DoesNotWrite()
     {
         _store.Current = new TimeoutReadResult(600u, 0);
-        _policy.Lock = new TimeoutPolicyLock(null, "Intune");
+        _policy.Lock = new TimeoutPolicyLock(null, PolicySource.Intune);
         TimeoutSection section = CreateSection(TimeoutSetting.Display);
 
         section.Select(1800u);
@@ -210,7 +211,7 @@ public class TimeoutModuleTests
         Assert.Empty(_store.Writes);
         Assert.Empty(_notifier.Notifications);
         Assert.Equal(600u, section.Status.Current);
-        Assert.NotEmpty(_log);
+        Assert.Contains("Display timeout on battery is locked by IT policy (Intune). Not writing 1800 s.", _log);
     }
 
     /// <summary>

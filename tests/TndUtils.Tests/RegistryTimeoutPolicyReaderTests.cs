@@ -1,4 +1,5 @@
 using Microsoft.Win32;
+using TndUtils.Policy;
 using TndUtils.Timeouts;
 
 namespace TndUtils.Tests;
@@ -42,7 +43,7 @@ public sealed class RegistryTimeoutPolicyReaderTests : IDisposable
     {
         SetValue(GpoPath, "DCSettingIndex", 600, RegistryValueKind.DWord);
 
-        Assert.Equal(new TimeoutPolicyLock(600u, "Group Policy"), _reader.ReadBatteryLock());
+        Assert.Equal(new TimeoutPolicyLock(600u, PolicySource.GroupPolicy), _reader.ReadBatteryLock());
     }
 
     /// <summary>
@@ -64,7 +65,7 @@ public sealed class RegistryTimeoutPolicyReaderTests : IDisposable
     {
         SetValue(MdmPath, MdmValueName, "900", RegistryValueKind.String);
 
-        Assert.Equal(new TimeoutPolicyLock(900u, "Intune"), _reader.ReadBatteryLock());
+        Assert.Equal(new TimeoutPolicyLock(900u, PolicySource.Intune), _reader.ReadBatteryLock());
     }
 
     /// <summary>
@@ -75,7 +76,7 @@ public sealed class RegistryTimeoutPolicyReaderTests : IDisposable
     {
         SetValue(MdmPath, MdmValueName, 900, RegistryValueKind.DWord);
 
-        Assert.Equal(new TimeoutPolicyLock(900u, "Intune"), _reader.ReadBatteryLock());
+        Assert.Equal(new TimeoutPolicyLock(900u, PolicySource.Intune), _reader.ReadBatteryLock());
     }
 
     /// <summary>
@@ -87,7 +88,7 @@ public sealed class RegistryTimeoutPolicyReaderTests : IDisposable
         SetValue(GpoPath, "DCSettingIndex", 600, RegistryValueKind.DWord);
         SetValue(MdmPath, MdmValueName, "900", RegistryValueKind.String);
 
-        Assert.Equal(new TimeoutPolicyLock(600u, "Group Policy"), _reader.ReadBatteryLock());
+        Assert.Equal(new TimeoutPolicyLock(600u, PolicySource.GroupPolicy), _reader.ReadBatteryLock());
     }
 
     /// <summary>
@@ -98,7 +99,7 @@ public sealed class RegistryTimeoutPolicyReaderTests : IDisposable
     {
         SetValue(MdmPath, MdmValueName, "<enabled/><data id=\"EnterDCStandbyTimeOut\" value=\"300\"/>", RegistryValueKind.String);
 
-        Assert.Equal(new TimeoutPolicyLock(null, "Intune"), _reader.ReadBatteryLock());
+        Assert.Equal(new TimeoutPolicyLock(null, PolicySource.Intune), _reader.ReadBatteryLock());
     }
 
     /// <summary>
